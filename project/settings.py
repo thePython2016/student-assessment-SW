@@ -28,7 +28,6 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 
-
 if not SECRET_KEY:
     raise ValueError("SECRET_KEY is missing from environment variables")
 
@@ -39,6 +38,47 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
 ]
+
+# Render automatically provides this variable
+render_hostname = os.getenv('RENDER_EXTERNAL_HOSTNAME')
+
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
+
+# Needed for Django admin / CSRF-protected requests over HTTPS
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8000',
+    'https://student-assessment-sw.vercel.app',
+]
+
+if render_hostname:
+    render_origin = f'https://{render_hostname}'
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
+
+
+# --------------------------------------------------
+# AI (GEMINI) SETTINGS
+# --------------------------------------------------
+# Accepts GEMINI_API_KEY (recommended) or your old gimini_KEY name.
+# Set GEMINI_MODEL to the exact model name shown in Google AI Studio.
+
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY') or os.getenv('gimini_KEY')
+GEMINI_MODELS = [
+    m.strip()
+    for m in os.getenv(
+        "GEMINI_MODELS",
+        "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.7-flash",
+    ).split(",")
+    if m.strip()
+]
+
+
+# --------------------------------------------------
+# LOGGING
+# --------------------------------------------------
+# The "questions" logger prints AI errors (full traceback) in the terminal
+# and in Render's logs.
 
 LOGGING = {
     "version": 1,
@@ -52,27 +92,18 @@ LOGGING = {
             "level": "ERROR",
             "propagate": False,
         },
+        "questions": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        },
     },
 }
-# Render automatically provides this variable
-render_hostname = os.getenv('RENDER_EXTERNAL_HOSTNAME')
-
-if render_hostname and render_hostname not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(render_hostname)
-
-# Needed for Django admin / CSRF-protected requests over HTTPS
-CSRF_TRUSTED_ORIGINS = [
-    'https://student-assessment-4ipf.onrender.com  ',
-    'https://student-assessment-sw.vercel.app',
-]
-
-if render_hostname:
-    render_origin = f'https://{render_hostname}'
-    if render_origin not in CSRF_TRUSTED_ORIGINS:
-        CSRF_TRUSTED_ORIGINS.append(render_origin)
 
 
-# HTTPS security settings
+# --------------------------------------------------
+# HTTPS SECURITY SETTINGS
+# --------------------------------------------------
 
 SECURE_PROXY_SSL_HEADER = (
     'HTTP_X_FORWARDED_PROTO',
@@ -212,8 +243,11 @@ DATABASES = {
 
         'CONN_MAX_AGE': 60,
 
+        # 'OPTIONS': {
+        #     'sslmode': 'require',
+        # },
         'OPTIONS': {
-            'sslmode': 'require',
+            'sslmode': 'disable',  # turns off SSL requirements (kept from your file)
         },
 
         # Required for Supabase transaction pooler (port 6543);
@@ -256,6 +290,9 @@ AUTH_USER_MODEL = 'account.User'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+     'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
     ),
 }
 

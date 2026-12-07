@@ -9,25 +9,13 @@ from .serializers import CourseSerializer
 
 
 class CourseCreateView(APIView):
+    
 
     def get(self, request):
         # LEFT JOINs keep courses even when the instructor or department is missing.
         # The regex check stops a non-numeric `instructor` value from crashing the ::bigint cast.
         sql = """
-            SELECT c.id,
-                   c.course_name,
-                   c.course_code,
-                   d.department_name,
-                   c.credits,
-                   i.first_name,
-                   i.last_name
-            FROM course_course c
-            LEFT JOIN instructor_instructor i
-                   ON i.id = CASE WHEN c.instructor ~ '^[0-9]+$'
-                                  THEN c.instructor::bigint END
-            LEFT JOIN department_department d
-                   ON d.id = i.department_id
-            ORDER BY c.id
+            select *  from Course c, Instructor i,
         """
         with connection.cursor() as cursor:
             cursor.execute(sql)

@@ -18,12 +18,11 @@ class InstructorSerializer(serializers.ModelSerializer):
 )
 
     class Meta:
-        model = Instructor
+        model = Instructor,
+        
         fields = [
             "id", "first_name", "last_name", "email",
-            "phone", "address", "department", "department_name",
+            "phone", "address", "department", "department_name","department_id"
         ]
 
-    def create(self, validated_data):
-        instructor = Instructor.objects.create(**validated_data)
-        return instructor
+  

@@ -9,7 +9,7 @@ class Student(models.Model):
     address = models.CharField(max_length=255)
     date_of_birth = models.DateField()
     gender = models.CharField(max_length=10)
-    course = models.CharField(max_length=200)
+    course = models.ForeignKey("course.Course",on_delete=models.PROTECT,related_name="courses")
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"

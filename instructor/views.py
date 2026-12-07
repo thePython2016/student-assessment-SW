@@ -14,7 +14,8 @@ class InstructorCreateView(APIView):
         return Response(serializer.data)
 
     def post(self, request):
-        serializer = InstructorSerializer(data=request.data)
+        data=request.data
+        serializer = InstructorSerializer(data=data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)

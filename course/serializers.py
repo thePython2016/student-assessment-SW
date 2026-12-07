@@ -15,11 +15,13 @@ class CourseSerializer(serializers.ModelSerializer):
             )
         ],
     )
+   
 
     class Meta:
-        model = Course
+        model = Course,
+        db_table="Course"
         fields = [
-            "id", "course_name", "course_code", "department",
+            "id", "course_name", "course_code", "department_id",
             "credits", "instructor", "description",
         ]
         extra_kwargs = {

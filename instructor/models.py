@@ -13,5 +13,8 @@ class Instructor(models.Model):
         related_name="instructors",
     )
 
+    class Meta:
+        db_table="Instructor"
+
     def __str__(self):
         return f"{self.first_name} {self.last_name}"

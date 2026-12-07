@@ -14,7 +14,8 @@ class DepartmentSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
-        model = Department
+        model = Department,
+        db_table="Department"
         fields = ["id", "departmentName_", "departmentCode_", "description"]
 
     def create(self, validated_data):
